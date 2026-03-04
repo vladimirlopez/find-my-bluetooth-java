@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find My Bluetooth</title>
+  <meta name="description" content="Track your own Bluetooth devices from your computer.">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://vladimirlopez.github.io/the-thinking-experiment/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="https://vladimirlopez.github.io/the-thinking-experiment/assets/favicon-16.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body class="bg-grid">
+  <div class="shell">
+    <header class="hero panel">
+      <p class="kicker">Local Tracker</p>
+      <h1>Find My Bluetooth Device</h1>
+      <p class="subtitle">See cleaner nearby Bluetooth results, hide noise, and pin one device to a live proximity map.</p>
+    </header>
+
+    <main class="app-layout">
+      <section class="panel narrow" aria-label="controls">
+        <h2>Target & Filters</h2>
+        <div class="controls-grid">
+          <label for="targetInput">Device Name or MAC</label>
+          <input id="targetInput" type="text" placeholder="AirPods, Keyboard, D0:B0:C8:..." autocomplete="off">
+        </div>
+        <div class="button-row">
+          <button id="trackBtn" class="btn-primary" type="button">Track Device</button>
+          <button id="clearBtn" class="btn-secondary" type="button">Clear</button>
+        </div>
+
+        <div class="filter-grid" role="group" aria-label="visibility filters">
+          <label class="checkline"><input id="connectedOnly" type="checkbox"> Show connected only</label>
+          <label class="checkline"><input id="signalOnly" type="checkbox"> Show devices with RSSI only</label>
+          <label class="checkline"><input id="hideUnknown" type="checkbox"> Hide unknown type</label>
+        </div>
+
+        <div class="button-row compact">
+          <button id="showHiddenBtn" class="btn-secondary" type="button">Show Hidden List</button>
+          <button id="clearHiddenBtn" class="btn-secondary" type="button">Clear Hidden</button>
+        </div>
+
+        <p class="hint">Refreshes every 3 seconds. Use "Hide" on devices you do not need.</p>
+        <div class="info-line" id="statusLine" aria-live="polite">Waiting for first scan...</div>
+      </section>
+
+      <section class="panel wide" aria-label="results">
+        <div class="results-header">
+          <h2>Nearby Devices</h2>
+          <span id="scanTime" class="scan-time">-</span>
+        </div>
+        <div id="list" class="device-list" role="list"></div>
+      </section>
+
+      <section class="panel wide map-panel" aria-label="selected device map">
+        <div class="results-header">
+          <h2>Selected Device Map</h2>
+          <span id="mapLabel" class="scan-time">No device selected</span>
+        </div>
+        <div class="button-row compact">
+          <button id="radarModeBtn" class="btn-primary btn-small" type="button">Radar Mode</button>
+          <button id="realMapModeBtn" class="btn-secondary btn-small" type="button">Real Map Mode</button>
+          <button id="enableLocationBtn" class="btn-secondary btn-small" type="button">Enable Location</button>
+        </div>
+        <div id="mapStatus" class="info-line">Radar mode active.</div>
+        <div class="map-stage" id="mapStage" role="img" aria-label="Proximity map"></div>
+        <div id="realMap" class="real-map hidden-map" role="img" aria-label="Estimated device position on map"></div>
+        <p class="hint">Real map uses your browser location and RSSI-based estimated range. It is approximate and not exact GPS for the Bluetooth device.</p>
+      </section>
+    </main>
+  </div>
+
+  <template id="deviceCardTemplate">
+    <article class="device-card" role="listitem">
+      <div class="row top">
+        <h3 class="name"></h3>
+        <span class="badge state"></span>
+      </div>
+      <div class="row meta">
+        <span class="address"></span>
+        <span class="type"></span>
+      </div>
+      <div class="row meters">
+        <div class="meter-wrap">
+          <label>Signal</label>
+          <div class="meter-bg"><div class="meter-fill"></div></div>
+          <small class="rssi"></small>
+        </div>
+        <div class="meter-wrap">
+          <label>Proximity</label>
+          <p class="proximity"></p>
+        </div>
+      </div>
+      <div class="row battery-row">
+        <span class="battery"></span>
+      </div>
+      <div class="row actions-row">
+        <button class="btn-primary btn-small show-map-btn" type="button">Show on Map</button>
+        <button class="btn-secondary btn-small hide-device-btn" type="button">Hide</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
